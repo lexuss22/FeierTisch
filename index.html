@@ -1,0 +1,413 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Праздничный стол</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--accent:#65e6a3;--green:#61dfaa;--orange:#ffa76c;--dim:#a9a9ae;--line:#323234;--panel:#1e1e20}
+body{margin:0;background:#101011;color:#f6f7f8;font:16px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:480px;margin:auto;padding:16px 16px 32px}
+header,nav,button,.row,.between,.person,.transfer,.caption,.legend{display:flex;align-items:center;gap:10px}
+header{margin-bottom:14px}
+svg{width:20px;height:20px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+header>svg{width:39px;height:39px;background:var(--accent);color:#092617;stroke-width:1.9;border-radius:14px;padding:5px}
+h1,h2{margin:0;letter-spacing:-.55px}
+h1{font-size:clamp(18px,5.8vw,24px);flex:1}
+h2{font-size:19px}
+button,input,select{font:inherit;color:inherit;min-height:46px;border:none;border-radius:12px;background:#2c2c2f;padding:0 12px;min-width:0}
+button,select,input[type=checkbox]{cursor:pointer}
+button{justify-content:center;font-weight:600;gap:7px}
+button:active{opacity:.7}
+:focus-visible{outline:2px solid var(--accent)}
+.icon{width:44px;min-height:44px;color:var(--dim);background:transparent;flex:none}
+header button.icon{background:var(--panel);border-radius:50%}
+nav{gap:2px;margin-bottom:14px;border-bottom:1px solid var(--line)}
+nav button{flex:1;background:none;color:var(--dim);padding:0 3px;font-size:14px;min-height:44px}
+nav svg,.caption svg{width:18px;height:18px}
+nav button{position:relative;transition:color .12s}
+.active{color:var(--accent)}
+.active:after{content:"";position:absolute;bottom:-1px;left:8%;right:8%;height:3px;border-radius:4px;background:currentColor}
+.primary{color:#092617;background:var(--accent);min-height:50px}
+.card{background:var(--panel);border:1px solid #28282a;border-radius:23px;padding:16px;margin-bottom:14px}
+.totals{display:grid;grid-template-columns:1fr 1fr;background:var(--accent);border:0;padding:19px 0;color:#092617;isolation:isolate;position:relative;overflow:hidden}
+.totals:after{content:"";position:absolute;inset:0;z-index:-1;background:repeating-radial-gradient(ellipse 104px 148px at 108% -36%,transparent 0 8px,#08734133 8.5px 9.5px,transparent 10px 12px);mask-image:linear-gradient(110deg,transparent 58%,black)}
+.totals>div{padding:0 10px 0 18px;min-width:0}
+.totals>div+div{border-left:1px solid #07361c40}
+.caption,.legend,small,p{color:var(--dim);font-size:14px}
+.caption{color:#174b34;gap:7px}
+.caption{font-weight:600}
+.totals b{display:block;font-size:clamp(26px,7.9vw,34px);letter-spacing:-.7px;margin-top:5px;line-height:1.2;overflow-wrap:anywhere}
+.between{justify-content:space-between}
+.legend{font-size:12px;gap:6px}
+.legend:before{content:"";height:12px;border-left:2px solid #ecf1f3}
+.person{margin-top:16px;gap:12px}
+.avatar{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;font-weight:600;color:var(--tone);background:color-mix(in srgb,var(--tone) 15%,transparent);flex:none}
+.grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.balance{color:var(--tone);font-size:14px;padding:3px 9px;border-radius:20px;background:color-mix(in srgb,var(--tone) 11%,transparent);font-weight:650;white-space:nowrap}
+.track{height:6px;background:#3c3c40;border-radius:6px;position:relative;margin:7px 0 5px}
+.track div{height:100%;background:var(--tone);border-radius:inherit}
+.track:after{content:"";position:absolute;left:var(--share);top:-3px;height:12px;width:2px;background:#eff5f5;border-radius:2px;transform:translateX(-1px)}
+.person small{display:block;font-size:13px}
+.transfer{min-height:49px;gap:12px;overflow-wrap:anywhere}
+.transfer+.transfer,.member+.member{border-top:1px solid var(--line)}
+.transfer svg{color:var(--accent);width:25px}
+.transfer b{margin-left:auto;white-space:nowrap}
+.transfers{padding-bottom:7px}
+.transfers h2{margin-bottom:7px}
+input,select{width:100%;border:1px solid #39393c;background:#161617;padding:9px 10px}
+input::placeholder{color:#a1aab2}
+.primary{width:100%;margin-top:12px}
+.member{min-height:52px}
+form{margin-top:14px}
+.product{padding:10px 12px 14px}
+.product label{display:flex;align-items:center;gap:10px;min-height:48px}
+input[type=checkbox]{width:24px;height:24px;min-height:24px;appearance:none;padding:0;border-radius:8px;flex:none}
+input[type=checkbox]:checked{background:var(--green);border-color:transparent}
+input[type=checkbox]:checked:before{content:"";display:block;width:6px;height:12px;border:solid #14281e;border-width:0 2px 2px 0;transform:rotate(45deg);margin:2px auto}
+:checked+span{color:var(--dim);text-decoration:line-through}
+.product .row{margin-top:9px}
+.product select{width:max(54%,155px);flex:none;padding-inline:7px}
+.product small{display:block}
+.reset{color:var(--dim);background:none;margin:12px auto;font-size:14px}
+dialog{background:var(--panel);color:inherit;border:none;border-radius:20px;padding:20px;width:min(360px,92vw)}
+dialog::backdrop{background:#000a}
+dialog input{margin:6px 0 12px}
+.danger,#warning{color:var(--orange)}
+.count{display:inline-block;vertical-align:2px;border-radius:20px;padding:2px 9px;font-size:13px;background:#353537;color:#dededf}
+.member .avatar{--tone:var(--accent);width:32px;height:32px}
+@media(max-width:355px){main{padding:12px 9px}nav button{gap:4px;font-size:13px}.card{padding-inline:10px}.totals{padding-inline:0}.totals>div{padding-left:10px}.person{gap:8px}.person small{font-size:12px}.balance{font-size:14px}}
+
+h1{min-width:0}
+#switcher{width:100%;padding:0;background:none;font-size:inherit;letter-spacing:inherit;justify-content:start;font-weight:700}
+#current{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#switcher svg,#newList{color:var(--accent)}
+#newList{border-radius:50%;background:#21392e}
+#lists{padding:18px;width:min(92vw,420px)}
+#choices{max-height:44vh;overflow:auto;margin:12px 0}
+.choice{padding:4px 8px;gap:4px;border-radius:15px;margin-bottom:6px;background:#29292c}
+.choice.selected{background:#203b30;color:var(--accent)}
+.choice button{background:none}
+.choice .grow{display:block;text-align:left;padding:8px}
+.choice small{display:block;color:var(--dim);font-weight:400;margin-top:3px}
+#listForm{border-top:1px solid var(--line);padding-top:14px}
+#listForm input{margin-bottom:0}
+[hidden]{display:none!important}
+
+nav button{flex-direction:column;gap:4px;padding:4px 0 10px;font-size:13px}
+nav svg{width:21px;height:21px}
+#cash{width:100%;margin:-4px 0 14px;padding:10px 14px;background:#1a3027;color:var(--green);font-size:14px}
+#cash b{margin-left:auto}
+#cash.danger{color:var(--orange);background:#34251e}
+#fundHero{background:#183328;border-color:#25503c}
+#fundHero #remaining{font-size:34px;display:block;letter-spacing:-1px;margin:2px 0 14px;color:var(--green)}
+#fundHero #remaining.danger{color:var(--orange)}
+#fundHero .between{align-items:flex-start}
+#fundHero small,.contribution small{display:block;font-size:13px}
+#fundHero .between div:last-child{text-align:right}
+#fundHero .between b{display:block;margin-top:3px;font-size:18px}
+#progress.track{height:8px;margin:14px 0 0;background:#357052}
+#progress.track:after{display:none}
+#progress.track div{background:var(--green)}
+.money{width:111px;flex:none;text-align:right}
+.contribution{padding:10px 0;border-bottom:1px solid var(--line)}
+.contribution:last-child{padding-bottom:0;border:0}
+.contribution small{margin-top:5px}
+#fundForm{margin:0 0 14px}
+#fundForm button{background:var(--green);color:#082416}
+#fundInfo{margin:8px 0 0;font-size:13px}
+.refund{display:flex;justify-content:space-between;gap:8px;margin:12px 0;overflow-wrap:anywhere}
+.refund b{white-space:nowrap;color:var(--green)}
+@media(max-width:355px){nav button{font-size:12px}.money{width:97px}}
+#planHint{display:block;margin:6px 0 2px;line-height:1.4}
+.contribution input::placeholder{color:#99999f;opacity:1}
+.contribution input:not(:placeholder-shown){color:var(--green)}
+</style>
+<main>
+<header><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 23h26M5 23a11 11 0 0 1 22 0M2 26l3 2h22l3-2M16 12V9m-2 0h4M9 19q1-3 4-3M5 5v5M2.5 7.5h5M24 2q0 5-4 5 4 0 4 5 0-5 4-5-4 0-4-5Z"/></svg><h1><button id="switcher" aria-haspopup="dialog" title="Мои списки"><span id="current"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button></h1><button class="icon" id="newList" aria-label="Новый список" title="Новый список"></button></header>
+<nav></nav>
+<div id="warning" role="alert"></div>
+<section id="summary"></section>
+<section id="content"></section>
+</main>
+<dialog id="lists" aria-labelledby="listsTitle">
+<div class="between"><h2 id="listsTitle">Мои списки</h2><button class="icon" id="closeLists" aria-label="Закрыть">×</button></div>
+<div id="choices"></div>
+<form id="listForm"><label><span id="listLabel">Новый список</span><input id="listName" required maxlength="60" placeholder="Например, Алкоголь"></label>
+<button class="primary" id="submitList">Создать список</button>
+<button type="button" class="reset danger" id="deleteList" hidden>Удалить список</button></form>
+</dialog>
+<dialog id="editor"><div class="between"><h2>Изменить продукт</h2><button class="icon" id="closeEdit" aria-label="Закрыть">×</button></div>
+<form id="editForm"><label>Название<input required maxlength="100" name="title"></label><label>Количество<input name="qty" maxlength="60"></label><button class="primary">Сохранить</button><button type="button" class="reset danger" id="removeItem">Удалить продукт</button></form></dialog>
+<script>
+const $=q=>document.querySelector(q), paths={
+ reset:'M3 4v6h6M3 10a9 9 0 1 1 1 7',
+ people:'M15 21v-2a5 5 0 0 0-5-5H7a5 5 0 0 0-5 5v2M12.5 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M16 3.5a4 4 0 0 1 0 7.5M17 14a5 5 0 0 1 5 5v2',
+ cart:'M2 3h3l3 13h12l2-9H6M10 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0M20 20a1 1 0 1 1-2 0 1 1 0 0 1 2 0',
+ chart:'M5 20V11M12 20V4M19 20v-6',
+ wallet:'M20 8H5a2 2 0 0 1 0-4h13v4M3 6v12q0 2 2 2h15V8M21 12h-5v4h5Z',
+ arrow:'M3 12h18m-6-6 6 6-6 6',plus:'M4 12h16M12 4v16',
+ edit:'M4 16 17 3l4 4L8 20l-5 1ZM14 6l4 4',trash:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7'}
+const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+paths[k]+'"/></svg>'
+const esc=v=>v.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const euro=c=>(c/100).toFixed(2).replace('.',',')+' €'
+const key='festive-table-v2', empty=()=>({people:[],items:[],next:1})
+let book={active:0,lists:[{name:'Праздничный стол',data:empty()}]},tab=0,editing
+try{
+ const saved=JSON.parse(localStorage.getItem(key))
+ if(saved)book=saved
+ else book.lists[0].data=JSON.parse(localStorage.getItem('festive-table-v1'))||empty()
+}catch{warn()}
+const activeList=()=>book.lists[book.active]
+let data=activeList().data
+function warn(){$('#warning').textContent='Хранилище недоступно. Изменения могут не сохраниться.'}
+function save(){try{localStorage.setItem(key,JSON.stringify(book))}catch{warn()}}
+function update(){save();render()}
+function reset(){
+ if(confirm('Сбросить всё в списке «'+activeList().name+'»? Будут удалены только его покупки, участники и взносы.')){
+  activeList().data=data=empty();tab=0;update()
+ }
+}
+const lists=$('#lists'),field=$('#listName')
+let renameIndex=-1
+function choose(i){
+ if(book.active!==i||data!==book.lists[i].data)tab=0
+ book.active=i;data=activeList().data;lists.close();update()
+}
+function listMode(i){
+ renameIndex=i
+ field.value=i<0?'':book.lists[i].name
+ $('#listLabel').textContent=i<0?'Новый список':'Название списка'
+ $('#submitList').textContent=i<0?'Создать список':'Сохранить название'
+ $('#deleteList').hidden=i<0||book.lists.length===1
+}
+function showLists(create){
+ listMode(-1)
+ const choices=$('#choices')
+ choices.innerHTML=book.lists.map(({name,data},i)=>{
+  const sum=data.items.reduce((v,x)=>v+(x.cost||0),0)
+  return '<div class="row choice '+(i===book.active?'selected':'')+'"><button class="grow">'+esc(name)+'<small>Участников: '+data.people.length+' · '+euro(sum)+'</small></button><button class="icon" aria-label="Изменить список '+esc(name)+'">'+icon('edit')+'</button></div>'
+ }).join('')
+ choices.querySelectorAll('.choice').forEach((row,i)=>{
+  row.firstElementChild.onclick=()=>choose(i)
+  row.lastElementChild.onclick=()=>{listMode(i);field.focus();field.select()}
+ })
+ lists.showModal()
+ if(create)field.focus()
+ else choices.querySelector('.selected button').focus()
+}
+$('#switcher').onclick=()=>showLists(false)
+$('#newList').innerHTML=icon('plus')
+$('#newList').onclick=()=>showLists(true)
+$('#closeLists').onclick=()=>lists.close()
+$('#listForm').onsubmit=e=>{
+ e.preventDefault()
+ const name=field.value.trim()
+ if(!name)return field.focus()
+ if(book.lists.some((x,i)=>i!==renameIndex&&x.name.toLowerCase()===name.toLowerCase()))return alert('Список с таким названием уже есть.')
+ if(renameIndex<0){
+  book.lists.push({name,data:empty()});choose(book.lists.length-1)
+ }else{
+  book.lists[renameIndex].name=name;lists.close();update()
+ }
+}
+$('#deleteList').onclick=()=>{
+ if(renameIndex<0||book.lists.length===1)return
+ if(!confirm('Удалить список «'+book.lists[renameIndex].name+'» со всеми его покупками и участниками?'))return
+ const current=activeList()
+ book.lists.splice(renameIndex,1)
+ choose(Math.max(0,book.lists.indexOf(current)))
+}
+$('nav').innerHTML=['Покупки','Люди','Бюджет','Итоги'].map((s,i)=>'<button>'+icon(['cart','people','wallet','chart'][i])+s+'</button>').join('')
+document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{tab=i;render()})
+function equalShare(total,count,index){
+ return Math.floor(total/count)+(index<total%count?1:0)
+}
+function calculate(){
+ const people=data.people.map(p=>({...p,paid:0})),n=people.length
+ let total=0,missing=0,shared=0
+ for(const x of data.items){
+  total+=x.cost||0
+  if(x.payer==='shared'){shared+=x.cost||0;continue}
+  const p=people.find(p=>p.id===x.payer)
+  if(p)p.paid+=x.cost||0
+  else missing+=x.cost||0
+ }
+ // Делим расходы бюджета пропорционально взносам, округляя по наибольшим остаткам.
+ const collected=people.reduce((sum,p)=>sum+(p.deposit||0),0)
+ const left=collected-shared, used=Math.min(shared,collected)
+ let spare=used
+ const denominator=BigInt(collected||1)
+ const order=people.map((p,i)=>{
+  const product=BigInt(p.deposit||0)*BigInt(used)
+  p.used=Number(product/denominator)
+  spare-=p.used
+  return {i,remainder:Number(product%denominator)}
+ }).sort((a,b)=>b.remainder-a.remainder)
+ for(let i=0;i<spare;i++)people[order[i].i].used++
+ people.forEach((p,i)=>{
+  p.refund=(p.deposit||0)-p.used
+  p.direct=p.paid
+  p.paid+=p.used
+  p.share=equalShare(total,n,i)
+  p.balance=p.paid-p.share
+ })
+ const transfers=[]
+ if(!missing&&left>=0){
+  const side=sign=>people.filter(p=>sign*p.balance>0).map(p=>({name:p.name,amount:Math.abs(p.balance)}))
+  const debt=side(-1),credit=side(1),largest=a=>a.sort((x,y)=>y.amount-x.amount)[0]
+  while(debt.length&&credit.length){
+   const a=largest(debt),b=largest(credit),amount=Math.min(a.amount,b.amount)
+   transfers.push({from:a.name,to:b.name,amount})
+   if(!(a.amount-=amount))debt.shift()
+   if(!(b.amount-=amount))credit.shift()
+  }
+ }
+ return {people,total,missing,transfers,shared,collected,left}
+}
+function moneyField(el,value,change){
+ const format=()=>{el.value=value!=null?euro(value):''}
+ format()
+ el.onfocus=()=>{el.value=value!=null?(value/100).toFixed(2).replace('.',','):'';el.select()}
+ el.oninput=()=>{
+  const v=el.value.trim().replace(',','.')
+  if(!/^(?:\d{1,9}(?:\.\d{0,2})?|\.\d{1,2})?$/.test(v)){
+   el.setCustomValidity('Введите положительную сумму с точностью до цента');el.reportValidity();return
+  }
+  el.setCustomValidity('')
+  value=v===''?null:Math.round(Number(v)*100)
+  change(value);save();refreshFund()
+ }
+ el.onblur=()=>{el.setCustomValidity('');format()}
+}
+function refreshFund(){
+ const {people,collected,shared,left}=calculate()
+ $('#remaining').textContent=euro(Math.abs(left))
+ $('#remaining').classList.toggle('danger',left<0)
+ $('#leftLabel').textContent=left<0?'Не хватает в бюджете':'Остаток в бюджете'
+ $('#collected').textContent=euro(collected)
+ $('#spent').textContent=euro(shared)
+ const target=data.target||0
+ $('#planHint').hidden=!target||!people.length
+ document.querySelectorAll('.contribution input').forEach((el,i)=>{
+  el.placeholder=euro(equalShare(target,people.length,i))
+ })
+ $('#progress').hidden=!target
+ $('#progress div').style.width=Math.min(100,collected/(target||1)*100)+'%'
+ $('#fundInfo').textContent=left<0?'Уточните взносы или плательщиков, чтобы рассчитать переводы.':!target?'На балансе учитываются только фактические взносы.':target>collected?'Осталось собрать '+euro(target-collected):'План выполнен'
+ people.forEach((p,i)=>{
+  $('#part'+i).textContent='Потрачено '+euro(p.used)+' · К возврату '+euro(p.refund)
+ })
+}
+function showFund(out){
+ out.innerHTML=`<div class="card" id="fundHero">
+ <div class="between"><div><span id="leftLabel"></span><b id="remaining"></b></div>${icon('wallet')}</div>
+ <div class="between"><div><small>Собрано</small><b id="collected"></b></div><div><small>Потрачено из бюджета</small><b id="spent"></b></div></div>
+ </div>
+ <div class="card"><label class="between"><strong>План сбора</strong><input class="money" id="target" inputmode="decimal" placeholder="0,00 €"></label>
+ <div class="track" id="progress"><div></div></div><p id="fundInfo"></p></div>
+ <div class="card"><h2>Кто сколько внёс</h2><small id="planHint" hidden>Серым показана доля по плану. Впиши, сколько каждый внёс на самом деле.</small>
+ ${data.people.map((p,i)=>`<div class="contribution"><label class="between"><strong class="grow">${esc(p.name)}</strong><input class="money" aria-describedby="planHint" inputmode="decimal" placeholder="0,00 €"></label><small id="part${i}"></small></div>`).join('')}
+ <form id="fundForm"><div class="row"><input required maxlength="36" placeholder="Имя участника" aria-label="Имя участника"><button aria-label="Добавить участника">${icon('plus')}</button></div></form>
+ <small>Укажите общий взнос каждого. Покупки из бюджета списываются пропорционально взносам. Расходы делятся на всех участников списка.</small></div>`
+ moneyField($('#target'),data.target,v=>data.target=v)
+ document.querySelectorAll('.contribution input').forEach((el,i)=>moneyField(el,data.people[i].deposit,v=>data.people[i].deposit=v))
+ $('#fundForm').onsubmit=e=>{
+  e.preventDefault()
+  const name=$('#fundForm input').value.trim()
+  if(!name)return
+  if(data.people.some(p=>p.name.toLowerCase()===name.toLowerCase()))return alert('Такое имя уже есть. Уточните имя.')
+  data.people.push({id:data.next++,name})
+  update();document.querySelector('.contribution:last-of-type input').focus()
+ }
+ refreshFund()
+}
+function totals(){
+ if(tab===2){$('#summary').innerHTML='';return}
+
+ const result=calculate(),{people,total,left,collected,shared}=result
+ $('#summary').innerHTML='<div class="card totals">'+['Потрачено','На человека'].map((s,i)=>{
+ const value=i?(people.length?euro(Math.round(total/people.length)):'—'):euro(total)
+ return '<div><div class="caption">'+icon(i?'people':'wallet')+s+'</div><b style="'+(value.length>9?'font-size:19px':'')+'">'+value+'</b></div>'
+ }).join('')+'</div>'
+ if(tab===0&&(collected||shared||data.target)){
+  $('#summary').insertAdjacentHTML('beforeend','<button id="cash" class="'+(left<0?'danger':'')+'">'+icon('wallet')+(left<0?'Не хватает в бюджете':'Общий бюджет')+'<b>'+euro(Math.abs(left))+'</b>'+icon('arrow')+'</button>')
+  $('#cash').onclick=()=>$('nav').children[2].click()
+ }
+ return result
+}
+function results({people,total,missing,transfers,shared,left,collected}){
+ if(!people.length)return '<p>Добавьте участников во вкладке «Люди», чтобы разделить расходы.</p>'
+ const max=Math.max(1,...people.flatMap(p=>[p.paid,p.share]))
+ if(left<0)return '<div class="card"><h2>Не хватает '+euro(-left)+'</h2><p>Из общего бюджета потрачено '+euro(shared)+', а взносов записано на '+euro(collected)+'. Уточните взносы или плательщиков для расчёта.</p><button class="primary" id="fixFund">Открыть бюджет</button></div>'
+ const refunds=left>0?'<div class="card"><h2>Вернуть из бюджета</h2><p>Остаток '+euro(left)+' возвращается отдельно от переводов между участниками.</p>'+people.filter(p=>p.refund).map(p=>'<div class="refund"><span>'+esc(p.name)+'</span><b>'+euro(p.refund)+'</b></div>').join('')+'</div>':''
+ return `<div class="card"><div class="between"><h2>Баланс участников</h2><span class="legend">Доля</span></div>`+people.map(p=>{
+ const b=p.balance,tone=b>0?'var(--green)':b<0?'var(--orange)':'var(--dim)'
+ return `<div class="person" style="--tone:${tone}"><span class="avatar">${esc(Array.from(p.name)[0].toUpperCase())}</span><div class="grow">
+ <div class="between"><strong>${esc(p.name)}</strong><span class="balance">${b>0?'+':b<0?'−':''}${euro(Math.abs(b))}</span></div>
+ <div class="track" style="--share:${p.share/max*100}%"><div style="width:${p.paid/max*100}%"></div></div>
+ <small>Оплачено ${euro(p.paid)} · Доля ${euro(p.share)}</small>${shared?`<small>Лично ${euro(p.direct)} · Из бюджета ${euro(p.used)}</small>`:""}</div></div>`
+ }).join('')+(total%people.length?'<p>Оставшиеся центы распределены по порядку добавления участников.</p>':'')+
+ '</div><div class="card transfers"><h2>Кто кому докидывает</h2>'+
+ (missing?'<p class="danger">Укажите, кто оплатил покупки на '+euro(missing)+', чтобы рассчитать переводы.</p>':
+ transfers.map(t=>`<div class="transfer">${esc(t.from)} ${icon('arrow')} ${esc(t.to)}<b>${euro(t.amount)}</b></div>`).join('')||'<p>Никто никому не должен.</p>')+'</div>'+refunds
+}
+function render(){
+ $('#current').textContent=activeList().name
+ document.title=activeList().name
+ document.querySelectorAll('nav button').forEach((b,i)=>{b.classList.toggle('active',i===tab);b.setAttribute('aria-pressed',i===tab)})
+ const result=totals(),out=$('#content')
+ if(tab===2)return showFund(out)
+ if(tab===3){out.innerHTML=results(result);if($('#fixFund'))$('#fixFund').onclick=()=>$('nav').children[2].click();return}
+ const people=tab===1,list=people?data.people:data.items
+ out.innerHTML=`<div class="card"><h2>${people?'Участники':'Список покупок'} <span class="count">${list.length}</span></h2>
+ <form id="add"><div class="row"><input name="title" required maxlength="${people?36:100}" placeholder="${people?'Имя':'Продукт'}" aria-label="${people?'Имя':'Продукт'}">${people?'':'<input name="qty" maxlength="60" style="width:42%;flex:none" placeholder="Количество" aria-label="Количество">'}</div>
+ <button class="primary">${icon('plus')}Добавить ${people?'участника':'продукт'}</button></form></div>`+
+ (people?'<div class="card">'+(list.map(p=>`<div class="member row"><span class="avatar">${esc(Array.from(p.name)[0].toUpperCase())}</span><strong class="grow">${esc(p.name)}</strong><button class="icon" aria-label="Удалить ${esc(p.name)}">${icon('trash')}</button></div>`).join('')||'Добавьте всех, кто делит расходы.')+'</div><button class="reset">Сбросить всё</button>':
+ list.map(x=>`<div class="card product"><div class="between"><label class="grow"><input type="checkbox" ${x.done?'checked':''} aria-label="Куплено: ${esc(x.name)}"><span><strong>${esc(x.name)}</strong><small>${esc(x.qty)}</small></span></label><button class="icon" aria-label="Изменить ${esc(x.name)}">${icon('edit')}</button></div>
+ <div class="row"><input inputmode="decimal" aria-label="Цена в евро" placeholder="Цена, €" value="${x.cost==null?'':euro(x.cost)}"><select aria-label="Кто платил"><option value="">Кто платил</option><option value="shared" ${x.payer==="shared"?"selected":""}>Общий бюджет</option>${data.people.map(p=>`<option value="${p.id}" ${p.id===x.payer?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div></div>`).join(''))
+ $('#add').onsubmit=e=>{
+  e.preventDefault()
+  const f=e.target.elements,name=f.title.value.trim()
+  if(!name)return f.title.focus()
+  if(people&&list.some(p=>p.name.toLowerCase()===name.toLowerCase()))return alert('Такое имя уже есть. Уточните имя.')
+  list.push(people?{name,id:data.next++}:{name,qty:f.qty.value.trim(),done:false,cost:null,payer:null})
+  update();$('#add input').focus()
+ }
+ if(people){
+  $('.reset').onclick=reset
+  document.querySelectorAll('.member button').forEach((b,i)=>b.onclick=()=>{
+   const p=list[i],items=data.items.filter(x=>x.payer===p.id)
+   if(confirm('Удалить участника «'+p.name+'»?'+(p.deposit?' Его взнос '+euro(p.deposit)+' тоже будет удалён.':'')+(items.length?' Для его покупок нужно будет снова выбрать плательщика.':''))){
+    items.forEach(x=>x.payer=null);list.splice(i,1);update()
+   }
+  })
+ }else document.querySelectorAll('.product').forEach((row,i)=>{
+  const x=list[i],[check,price]=row.querySelectorAll('input')
+  check.onchange=()=>{x.done=check.checked;save()}
+  row.querySelector('select').onchange=e=>{x.payer=e.target.value==='shared'?'shared':Number(e.target.value)||null;save();totals()}
+  price.onfocus=()=>{price.value=x.cost==null?'':euro(x.cost).split(' ')[0];price.select()}
+  price.oninput=()=>{
+   const s=price.value.trim().replace(',','.')
+   if(!/^(?:\d{1,9}(?:\.\d{0,2})?|\.\d{1,2})?$/.test(s)){
+    price.setCustomValidity('Введите цену с точностью до цента');price.reportValidity();return
+   }
+   price.setCustomValidity('');x.cost=s?Math.round(Number(s)*100):null;save();totals()
+  }
+  price.onblur=()=>{price.value=x.cost==null?'':euro(x.cost);price.setCustomValidity('')}
+  row.querySelector('button').onclick=()=>{
+   editing=i;const f=$('#editForm').elements;f.title.value=x.name;f.qty.value=x.qty;$('#editor').showModal()
+  }
+ })
+}
+$('#closeEdit').onclick=()=>$('#editor').close()
+$('#editForm').onsubmit=e=>{
+ e.preventDefault();const f=e.target.elements,name=f.title.value.trim()
+ if(!name)return f.title.focus()
+ Object.assign(data.items[editing],{name,qty:f.qty.value.trim()});$('#editor').close();update()
+}
+$('#removeItem').onclick=()=>{data.items.splice(editing,1);$('#editor').close();update()}
+render()
+</script>
+</html>
+
