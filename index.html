@@ -129,6 +129,7 @@ nav svg{width:21px;height:21px}
 .receipts{padding:4px 12px}
 .receipts h2{padding:12px 4px 8px}
 .receipt{position:relative;border-top:1px solid var(--line)}
+.shareToggle{flex:none;border:1px solid var(--line);background:transparent;color:var(--dim);border-radius:999px;padding:6px 10px;font-size:12px;cursor:pointer}
 .receipt summary{list-style:none;display:flex;align-items:center;gap:9px;min-height:70px;padding:8px 44px 8px 2px;cursor:pointer}
 .receipt summary::-webkit-details-marker{display:none}
 .receipt summary small,.lineItem small{display:block;font-size:13px;margin-top:2px}
@@ -245,10 +246,10 @@ document.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>{tab=i;rend
 function equalShare(total,count,index){
  return Math.floor(total/count)+(index<total%count?1:0)
 }
-function calculate(){
- const people=data.people.map(p=>({...p,paid:0})),n=people.length
+function calculate(listData=data){
+ const people=listData.people.map(p=>({...p,paid:0})),n=people.length
  let total=0,missing=0,shared=0
- for(const x of data.items){
+ for(const x of listData.items){
   total+=x.cost||0
   if(x.payer==='shared'){shared+=x.cost||0;continue}
   const p=people.find(p=>p.id===x.payer)
@@ -267,11 +268,13 @@ function calculate(){
   return {i,remainder:Number(product%denominator)}
  }).sort((a,b)=>b.remainder-a.remainder)
  for(let i=0;i<spare;i++)people[order[i].i].used++
- people.forEach((p,i)=>{
+ const participants=people.filter(p=>p.participating!==false)
+ people.forEach(p=>{
   p.refund=(p.deposit||0)-p.used
   p.direct=p.paid
   p.paid+=p.used
-  p.share=equalShare(total,n,i)
+  const idx=participants.indexOf(p)
+  p.share=idx<0?0:equalShare(total,participants.length,idx)
   p.balance=p.paid-p.share
  })
  const transfers=[]
@@ -285,7 +288,41 @@ function calculate(){
    if(!(b.amount-=amount))credit.shift()
   }
  }
- return {people,total,missing,transfers,shared,collected,left}
+ return {people,total,missing,transfers,shared,collected,left,participants:participants.length}
+}
+function combinedResults(){
+ if(book.lists.length<2)return ''
+ const byName=new Map(),incomplete=[]
+ for(const list of book.lists){
+  const r=calculate(list.data)
+  if(r.missing||r.left<0||!r.people.length)incomplete.push(list.name)
+  for(const p of r.people){
+   const key=p.name.trim().toLowerCase()
+   if(!byName.has(key))byName.set(key,{name:p.name,balance:0,parts:[]})
+   const person=byName.get(key)
+   person.balance+=p.balance
+   person.parts.push({list:list.name,balance:p.balance})
+  }
+ }
+ const people=[...byName.values()]
+ const transfers=[]
+ if(!incomplete.length){
+  const debt=people.filter(p=>p.balance<0).map(p=>({name:p.name,amount:-p.balance}))
+  const credit=people.filter(p=>p.balance>0).map(p=>({name:p.name,amount:p.balance}))
+  const largest=a=>a.sort((x,y)=>y.amount-x.amount)[0]
+  while(debt.length&&credit.length){
+   const a=largest(debt),b=largest(credit),amount=Math.min(a.amount,b.amount)
+   transfers.push({from:a.name,to:b.name,amount})
+   if(!(a.amount-=amount))debt.shift()
+   if(!(b.amount-=amount))credit.shift()
+  }
+ }
+ const sign=v=>(v>0?'+':v<0?'−':'')+euro(Math.abs(v))
+ return '<div class="card"><h2>Общий итог по всем спискам</h2><p>Балансы из всех списков складываются по одинаковым именам. Плюс — человеку должны вернуть, минус — он должен докинуть.</p>'+
+ people.map(p=>'<div class="refund"><span>'+esc(p.name)+'<small>'+p.parts.map(x=>esc(x.list)+': '+sign(x.balance)).join(' · ')+'</small></span><b>'+sign(p.balance)+'</b></div>').join('')+
+ '</div><div class="card transfers"><h2>Кто кому докидывает в итоге</h2>'+
+ (incomplete.length?'<p class="danger">Сначала укажите плательщиков и взносы в списках: '+incomplete.map(esc).join(', ')+'.</p>':
+ transfers.map(t=>'<div class="transfer">'+esc(t.from)+' '+icon('arrow')+' '+esc(t.to)+'<b>'+euro(t.amount)+'</b></div>').join('')||'<p>Никто никому не должен.</p>')+'</div>'
 }
 function moneyField(el,value,change){
  const format=()=>{el.value=value!=null?euro(value):''}
@@ -349,7 +386,7 @@ function totals(){
 
  const result=calculate(),{people,total,left,collected,shared}=result
  $('#summary').innerHTML='<div class="card totals">'+['Потрачено','На человека'].map((s,i)=>{
- const value=i?(people.length?euro(Math.round(total/people.length)):'—'):euro(total)
+ const value=i?(result.participants?euro(Math.round(total/result.participants)):'—'):euro(total)
  return '<div><div class="caption">'+icon(i?'people':'wallet')+s+'</div><b style="'+(value.length>9?'font-size:19px':'')+'">'+value+'</b></div>'
  }).join('')+'</div>'
  if(tab===0&&(collected||shared||data.target)){
@@ -358,7 +395,7 @@ function totals(){
  }
  return result
 }
-function results({people,total,missing,transfers,shared,left,collected}){
+function results({people,total,missing,transfers,shared,left,collected,participants}){
  if(!people.length)return '<p>Добавьте участников во вкладке «Люди», чтобы разделить расходы.</p>'
  const max=Math.max(1,...people.flatMap(p=>[p.paid,p.share]))
  if(left<0)return '<div class="card"><h2>Не хватает '+euro(-left)+'</h2><p>Из общего бюджета потрачено '+euro(shared)+', а взносов записано на '+euro(collected)+'. Уточните взносы или плательщиков для расчёта.</p><button class="primary" id="fixFund">Открыть бюджет</button></div>'
@@ -369,10 +406,10 @@ function results({people,total,missing,transfers,shared,left,collected}){
  <div class="between"><strong>${esc(p.name)}</strong><span class="balance">${b>0?'+':b<0?'−':''}${euro(Math.abs(b))}</span></div>
  <div class="track" style="--share:${p.share/max*100}%"><div style="width:${p.paid/max*100}%"></div></div>
  <small>Оплачено ${euro(p.paid)} · Доля ${euro(p.share)}</small>${shared?`<small>Лично ${euro(p.direct)} · Из бюджета ${euro(p.used)}</small>`:""}</div></div>`
- }).join('')+(total%people.length?'<p>Оставшиеся центы распределены по порядку добавления участников.</p>':'')+
+ }).join('')+(participants&&total%participants?'<p>Оставшиеся центы распределены по порядку добавления участников.</p>':'')+
  '</div><div class="card transfers"><h2>Кто кому докидывает</h2>'+
  (missing?'<p class="danger">Укажите, кто оплатил покупки на '+euro(missing)+', чтобы рассчитать переводы.</p>':
- transfers.map(t=>`<div class="transfer">${esc(t.from)} ${icon('arrow')} ${esc(t.to)}<b>${euro(t.amount)}</b></div>`).join('')||'<p>Никто никому не должен.</p>')+'</div>'+refunds
+ transfers.map(t=>`<div class="transfer">${esc(t.from)} ${icon('arrow')} ${esc(t.to)}<b>${euro(t.amount)}</b></div>`).join('')||'<p>Никто никому не должен.</p>')+'</div>'+refunds+combinedResults()
 }
 function receipt(p){
  const pool=p.id==='shared'||p.id===null
@@ -385,7 +422,7 @@ function receipt(p){
  <span class="grow"><strong>${esc(p.name)}</strong><small>Покупок: ${items.length}</small></span>
  <b>${euro(sum)}</b></summary>
  <div class="lines">${rows||'<p>Покупок пока нет. Выбери этого участника в поле «Кто платил» и укажи цену или отметь покупку.</p>'}</div>
- </details>${pool?'':`<button class="icon" aria-label="Удалить ${esc(p.name)}">${icon('trash')}</button>`}</div>`
+ </details>${pool?'':`<button class="shareToggle">${p.participating===false?'Не скидывается':'Скидывается'}</button><button class="icon delete" aria-label="Удалить ${esc(p.name)}">${icon('trash')}</button>`}</div>`
 }
 function render(){
  $('#current').textContent=activeList().name
@@ -413,7 +450,8 @@ function render(){
  }
  if(people){
   $('.reset').onclick=reset
-  document.querySelectorAll('.member button').forEach((b,i)=>b.onclick=()=>{
+  document.querySelectorAll('.member .shareToggle').forEach((b,i)=>b.onclick=()=>{list[i].participating=list[i].participating===false;update()})
+  document.querySelectorAll('.member .delete').forEach((b,i)=>b.onclick=()=>{
    const p=list[i],items=data.items.filter(x=>x.payer===p.id)
    if(confirm('Удалить участника «'+p.name+'»?'+(p.deposit?' Его взнос '+euro(p.deposit)+' тоже будет удалён.':'')+(items.length?' Для его покупок нужно будет снова выбрать плательщика.':''))){
     items.forEach(x=>x.payer=null);list.splice(i,1);update()
